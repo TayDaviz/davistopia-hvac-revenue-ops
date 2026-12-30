@@ -1,0 +1,14 @@
+<template>
+    <div class="notice"><span>DEMO DATA</span> Salesperson names are fictional attribution labels, not Salesforce user records. All totals are calculated from the opportunity records currently loaded.</div>
+    <div class="headline"><div><p class="eyebrow">TEAM COMPARISON</p><h2>Make ownership and outcomes visible.</h2><p>Compare quoted value, closed revenue, and follow-up discipline side by side.</p></div><div class="total"><strong>{teamQuoted}</strong><span>open quoted pipeline</span></div></div>
+    <template for:each={rows} for:item="row">
+        <section class="rep-card" key={row.name}>
+            <header><span class="avatar">{row.initials}</span><div class="identity"><strong>{row.name}</strong><small>{row.assigned} assigned opportunities</small></div><span class="conversion">{row.conversion}%<small>conversion</small></span></header>
+            <div class="metrics">
+                <div><span>ESTIMATES SENT</span><strong>{row.estimates}</strong></div><div><span>QUOTED VALUE</span><strong>{row.quoted}</strong></div><div><span>WON DEALS</span><strong>{row.won}</strong></div><div><span>WON VALUE</span><strong>{row.wonValue}</strong></div><div><span>LOST DEALS</span><strong>{row.lost}</strong></div><div class="warning"><span>OUTSTANDING / OVERDUE</span><strong>{row.outstanding} / {row.overdue}</strong></div>
+            </div>
+            <div class="bar-label"><span>Open quoted pipeline</span><strong>{row.quoted}</strong></div><div class="track"><div class="fill" style={row.barStyle}></div></div>
+        </section>
+    </template>
+    <template if:false={rows.length}><div class="empty">No opportunity records are available for comparison.</div></template>
+</template>

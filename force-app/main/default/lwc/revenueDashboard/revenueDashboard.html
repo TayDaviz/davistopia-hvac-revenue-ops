@@ -1,0 +1,50 @@
+<template>
+    <section class="kpis">
+        <article class="kpi"><span>OPEN OPPORTUNITIES</span><strong>{openCount}</strong><small>Active sales conversations</small></article>
+        <article class="kpi highlight"><span>QUOTED PIPELINE</span><strong>{quotedValue}</strong><small>Open estimates and opportunities</small></article>
+        <article class="kpi"><span>AWAITING FOLLOW-UP</span><strong>{awaitingCount}</strong><small>Open estimates sent</small></article>
+        <article class="kpi alert"><span>OVERDUE FOLLOW-UPS</span><strong>{overdueCount}</strong><small>Revenue at risk of going quiet</small></article>
+    </section>
+    <section class="kpis secondary">
+        <article class="mini"><span>WON DEALS</span><strong>{wonCount}</strong><small>{wonValue} closed-won value</small></article>
+        <article class="mini"><span>LOST DEALS</span><strong>{lostCount}</strong><small>Review patterns and objections</small></article>
+        <article class="mini"><span>ESTIMATE-TO-SALE</span><strong>{conversionRate}%</strong><small>Won / (won + lost) demo records</small></article>
+    </section>
+    <div class="grid">
+        <section class="panel stage-panel">
+            <div class="panel-head"><div><h2>Pipeline by stage</h2><p>Open opportunity value at each step</p></div><span class="tag">LIVE RECORDS</span></div>
+            <template for:each={stageRows} for:item="row">
+                <div class="bar-row" key={row.name}><div class="bar-label"><span>{row.name}</span><strong>{row.amount}</strong></div><div class="track"><div class="fill" style={row.style}></div></div><small>{row.count} opportunities</small></div>
+            </template>
+        </section>
+        <section class="panel attention">
+            <div class="panel-head"><div><h2>Needs attention</h2><p>Overdue follow-ups on open opportunities</p></div><span class="count">{overdueCount}</span></div>
+            <template if:true={attentionRows.length}>
+                <template for:each={attentionRows} for:item="row">
+                    <button class="attention-row" key={row.Id} data-id={row.Id} onclick={openRecord}>
+                        <span class="initial">{row.initial}</span><span class="detail"><strong>{row.Name}</strong><small>{row.Demo_Salesperson__c} · {row.Account.Name}</small></span><span class="late">{row.daysLate}d late</span>
+                    </button>
+                </template>
+            </template>
+            <template if:false={attentionRows.length}><div class="empty">No overdue follow-ups. The open queue is current.</div></template>
+        </section>
+        <section class="panel">
+            <div class="panel-head"><div><h2>Salesperson snapshot</h2><p>Quoted value and wins by demo salesperson</p></div></div>
+            <template for:each={salespeople} for:item="rep">
+                <div class="rep-row" key={rep.name}><div class="rep-name"><strong>{rep.name}</strong><span>{rep.won} wins · {rep.open} open</span></div><div class="rep-value"><strong>{rep.amount}</strong><small>won {rep.wonValue}</small></div></div>
+            </template>
+        </section>
+        <section class="panel activity">
+            <div class="panel-head"><div><h2>Recent activity</h2><p>Latest estimate, outcome, and follow-up dates</p></div></div>
+            <template for:each={recentRows} for:item="row">
+                <button class="activity-row" key={row.Id} data-id={row.Id} onclick={openRecord}><span class="activity-dot"></span><span><strong>{row.Name}</strong><small>{row.activityText}</small></span><span class="activity-date">{row.activityDate}</span></button>
+            </template>
+        </section>
+        <section class="panel">
+            <div class="panel-head"><div><h2>Lead source performance</h2><p>Open quoted value and closed wins by source</p></div></div>
+            <template for:each={sourceRows} for:item="source">
+                <div class="source-row" key={source.name}><div><strong>{source.name}</strong><small>{source.won} closed wins</small></div><strong>{source.amount}</strong></div>
+            </template>
+        </section>
+    </div>
+</template>

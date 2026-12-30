@@ -1,0 +1,31 @@
+<template>
+    <div class="app">
+        <header class="topbar">
+            <div class="brand-mark">D</div>
+            <div class="brand-copy"><strong>DAVISTOPIA</strong><span>REVENUE OPERATIONS</span></div>
+            <div class="company">SUMMIT CLIMATE SOLUTIONS <span>DEMO</span></div>
+            <lightning-button-icon icon-name="utility:refresh" alternative-text="Refresh data" title="Refresh data" onclick={refresh}></lightning-button-icon>
+        </header>
+        <main class="shell">
+            <div class="intro">
+                <div><p class="eyebrow">HVAC SALES CONTROL CENTER</p><h1>{pageTitle}</h1><p class="subhead">A clear view of estimates, follow-up, and revenue accountability.</p></div>
+                <div class="demo-note"><span class="dot"></span> Fictional demo data · Calculated from Salesforce records</div>
+            </div>
+            <nav class="tabs" aria-label="Revenue operations sections">
+                <template for:each={navigation} for:item="item">
+                    <button key={item.id} class={item.className} data-id={item.id} onclick={navigate}>{item.label}</button>
+                </template>
+            </nav>
+            <template if:true={loading}><div class="loading"><lightning-spinner alternative-text="Loading revenue operations data" size="medium"></lightning-spinner></div></template>
+            <template if:true={error}><div class="error" role="alert">{error}</div></template>
+            <template if:false={loading}>
+                <template if:true={isDashboard}><c-revenue-dashboard records={records} onopenopportunity={openOpportunity}></c-revenue-dashboard></template>
+                <template if:true={isPipeline}><c-sales-pipeline records={records} onopenopportunity={openOpportunity}></c-sales-pipeline></template>
+                <template if:true={isFollowUp}><c-follow-up-center records={records} onopenopportunity={openOpportunity} onrefresh={refresh}></c-follow-up-center></template>
+                <template if:true={isPerformance}><c-sales-performance records={records}></c-sales-performance></template>
+                <template if:true={isDetail}><c-opportunity-detail record-id={selectedId} records={records} refresh-version={refreshVersion} onback={backToPipeline} onrefresh={refresh}></c-opportunity-detail></template>
+            </template>
+            <footer>DAVISTOPIA CONSULTING <span>·</span> Revenue operations for HVAC businesses</footer>
+        </main>
+    </div>
+</template>

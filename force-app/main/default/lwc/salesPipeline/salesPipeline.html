@@ -1,0 +1,28 @@
+<template>
+    <div class="toolbar">
+        <lightning-input type="search" label="Search opportunities" variant="label-hidden" placeholder="Search customer or opportunity" value={searchText} onchange={handleSearch}></lightning-input>
+        <lightning-combobox label="Salesperson" variant="label-hidden" value={selectedRep} options={repOptions} onchange={handleRep}></lightning-combobox>
+        <lightning-combobox label="Stage" variant="label-hidden" value={selectedStage} options={stageOptions} onchange={handleStage}></lightning-combobox>
+        <span class="result-count">{filteredRecords.length} opportunities</span>
+    </div>
+    <template if:true={filteredRecords.length}>
+        <div class="board">
+            <template for:each={columns} for:item="column">
+                <section class="column" key={column.name}>
+                    <header><span class="stage-dot" style={column.color}></span><strong>{column.name}</strong><span class="col-count">{column.count}</span></header>
+                    <div class="column-total">{column.amount}</div>
+                    <template for:each={column.records} for:item="row">
+                        <button class="card" key={row.Id} data-id={row.Id} onclick={openRecord}>
+                            <span class="card-title">{row.Name}</span><span class="customer">{row.Account.Name}</span>
+                            <span class="amount">{row.amountLabel}</span>
+                            <span class="card-meta"><span>{row.Demo_Salesperson__c}</span><span>{row.followUpLabel}</span></span>
+                            <span class={row.followUpClass}>{row.followUpText}</span>
+                        </button>
+                    </template>
+                    <template if:false={column.records.length}><div class="empty">No opportunities</div></template>
+                </section>
+            </template>
+        </div>
+    </template>
+    <template if:false={filteredRecords.length}><div class="empty-state">No opportunities match these filters. Try broadening the search or clearing the salesperson filter.</div></template>
+</template>

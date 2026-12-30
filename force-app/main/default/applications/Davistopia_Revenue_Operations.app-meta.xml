@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomApplication xmlns="http://soap.sforce.com/2006/04/metadata">
+    <brand>
+        <headerColor>#102D3A</headerColor>
+        <shouldOverrideOrgTheme>true</shouldOverrideOrgTheme>
+    </brand>
+    <description>Executive HVAC revenue operations dashboard, pipeline, follow-up, and salesperson performance.</description>
+    <formFactors>Large</formFactors>
+    <formFactors>Small</formFactors>
+    <label>Davistopia Revenue Operations</label>
+    <navType>Standard</navType>
+    <tabs>standard-home</tabs>
+    <tabs>Davistopia_Revenue_Operations</tabs>
+    <tabs>standard-accounts</tabs>
+    <tabs>standard-leads</tabs>
+    <tabs>standard-opportunities</tabs>
+    <uiType>Lightning</uiType>
+    <isNavAutoTempTabsDisabled>false</isNavAutoTempTabsDisabled>
+</CustomApplication>

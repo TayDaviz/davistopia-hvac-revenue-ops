@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<StandardValueSet xmlns="http://soap.sforce.com/2006/04/metadata">
+    <sorted>false</sorted>
+    <standardValue>
+        <fullName>New Lead</fullName><default>false</default><label>New Lead</label><probability>10</probability><won>false</won><closed>false</closed><forecastCategory>Pipeline</forecastCategory>
+    </standardValue>
+    <standardValue>
+        <fullName>Contacted</fullName><default>true</default><label>Contacted</label><probability>20</probability><won>false</won><closed>false</closed><forecastCategory>Pipeline</forecastCategory>
+    </standardValue>
+    <standardValue>
+        <fullName>Appointment Scheduled</fullName><default>false</default><label>Appointment Scheduled</label><probability>35</probability><won>false</won><closed>false</closed><forecastCategory>Pipeline</forecastCategory>
+    </standardValue>
+    <standardValue>
+        <fullName>Estimate Sent</fullName><default>false</default><label>Estimate Sent</label><probability>55</probability><won>false</won><closed>false</closed><forecastCategory>BestCase</forecastCategory>
+    </standardValue>
+    <standardValue>
+        <fullName>Follow-Up</fullName><default>false</default><label>Follow-Up</label><probability>65</probability><won>false</won><closed>false</closed><forecastCategory>BestCase</forecastCategory>
+    </standardValue>
+    <standardValue>
+        <fullName>Closed Won</fullName><default>false</default><label>Closed Won</label><probability>100</probability><won>true</won><closed>true</closed><forecastCategory>Closed</forecastCategory>
+    </standardValue>
+    <standardValue>
+        <fullName>Closed Lost</fullName><default>false</default><label>Closed Lost</label><probability>0</probability><won>false</won><closed>true</closed><forecastCategory>Omitted</forecastCategory>
+    </standardValue>
+</StandardValueSet>

@@ -1,0 +1,19 @@
+<template>
+    <div class="summary"><div><strong>{visibleCount}</strong><span>items in this view</span></div><div class="overdue-summary"><strong>{overdueCount}</strong><span>overdue estimates</span></div><div><strong>{dueTodayCount}</strong><span>due today</span></div></div>
+    <div class="controls"><div class="filters">
+        <template for:each={filters} for:item="filter"><button key={filter.value} class={filter.className} data-value={filter.value} onclick={setFilter}>{filter.label}</button></template>
+    </div><span class="subtitle">Estimates stay visible until closed or follow-up is completed.</span></div>
+    <div class="table-wrap">
+        <table><thead><tr><th>Customer / opportunity</th><th>Amount</th><th>Salesperson</th><th>Estimate sent</th><th>Last contact</th><th>Next follow-up</th><th>Status</th><th>Late</th><th>Action</th></tr></thead>
+            <tbody><template for:each={filteredRows} for:item="row"><tr key={row.Id} class={row.rowClass}>
+                <td><button class="link" data-id={row.Id} onclick={openRecord}>{row.Account.Name}<small>{row.Name}</small></button></td>
+                <td class="money">{row.amountLabel}</td><td>{row.Demo_Salesperson__c}</td><td>{row.Estimate_Sent_Date__c}</td><td>{row.Last_Customer_Contact__c}</td><td>{row.Next_Follow_Up_Date__c}</td>
+                <td><span class={row.statusClass}>{row.statusLabel}</span></td><td class="late">{row.daysLateLabel}</td>
+                <td><div class="actions"><lightning-button-icon icon-name="utility:check" alternative-text="Mark follow-up completed" title="Mark follow-up completed" data-id={row.Id} onclick={complete}></lightning-button-icon><lightning-button-icon icon-name="utility:edit" alternative-text="Schedule next follow-up" title="Schedule next follow-up" data-id={row.Id} onclick={schedule}></lightning-button-icon><lightning-button-icon icon-name="utility:add" alternative-text="Create follow-up task" title="Create follow-up task" data-id={row.Id} onclick={openTask}></lightning-button-icon></div></td>
+            </tr></template></tbody>
+        </table>
+        <template if:false={filteredRows.length}><div class="empty">Nothing matches this view. Try another follow-up filter.</div></template>
+    </div>
+    <template if:true={showSchedule}><section class="schedule-modal" role="dialog" aria-modal="true" aria-label="Schedule follow-up"><div class="modal-card"><button class="close" onclick={closeSchedule} aria-label="Close">×</button><p class="eyebrow">NEXT ACTION</p><h2>Schedule a follow-up</h2><p class="modal-sub">{selectedName}</p><lightning-input type="date" label="Next follow-up date" value={scheduleDate} onchange={changeDate} required></lightning-input><div class="modal-actions"><lightning-button label="Cancel" onclick={closeSchedule}></lightning-button><lightning-button variant="brand" label="Save follow-up" onclick={saveSchedule}></lightning-button></div></div></section></template>
+    <template if:true={showTask}><section class="schedule-modal" role="dialog" aria-modal="true" aria-label="Create follow-up task"><div class="modal-card"><button class="close" onclick={closeTask} aria-label="Close">×</button><p class="eyebrow">TASK ACTIVITY</p><h2>Create a follow-up task</h2><p class="modal-sub">{selectedName}</p><lightning-input label="Task subject" value={taskSubject} onchange={changeSubject} required></lightning-input><lightning-input type="date" label="Due date" value={taskDate} onchange={changeTaskDate} required></lightning-input><lightning-textarea label="Comments" value={taskComments} onchange={changeTaskComments}></lightning-textarea><div class="modal-actions"><lightning-button label="Cancel" onclick={closeTask}></lightning-button><lightning-button variant="brand" label="Create task" onclick={createTask}></lightning-button></div></div></section></template>
+</template>

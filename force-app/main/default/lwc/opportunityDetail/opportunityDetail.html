@@ -1,0 +1,32 @@
+<template>
+    <template if:true={record}>
+        <div class="actions-bar"><lightning-button label="Back to pipeline" icon-name="utility:back" onclick={goBack}></lightning-button><div><lightning-button label="Create follow-up task" icon-name="utility:add" onclick={openTask}></lightning-button><lightning-button variant="brand" label="Save opportunity" onclick={save}></lightning-button></div></div>
+        <section class="hero"><div><p class="eyebrow">HVAC OPPORTUNITY · {record.StageName}</p><h2>{record.Name}</h2><p>{record.Account.Name} <span>·</span> {record.Demo_Salesperson__c}</p></div><strong>{amount}</strong></section>
+        <div class="detail-grid">
+            <section class="panel"><div class="panel-head"><h3>Opportunity details</h3><span>SALES RECORD</span></div><div class="fields">
+                <div><label>Customer</label><strong>{record.Account.Name}</strong></div><div><label>Phone</label><strong>{record.Account.Phone}</strong></div>
+                <div><label>Service address</label><strong>{address}</strong></div><div><label>HVAC job type</label><strong>{record.Estimate_Type__c}</strong></div>
+                <div><label>Assigned salesperson</label><strong>{record.Demo_Salesperson__c}</strong></div><div><label>Lead source</label><strong>{record.LeadSource}</strong></div>
+                <div><label>Estimate sent</label><strong>{record.Estimate_Sent_Date__c}</strong></div><div><label>Last customer contact</label><strong>{record.Last_Customer_Contact__c}</strong></div>
+                <div><label>Next follow-up</label><strong>{record.Next_Follow_Up_Date__c}</strong></div><div><label>Follow-up status</label><strong>{record.Follow_Up_Status__c}</strong></div>
+                <div><label>Contact</label><strong>{contactName}</strong></div><div><label>Contact email</label><strong>{contactEmail}</strong></div>
+                <div><label>Contact phone</label><strong>{contactPhone}</strong></div><div><label>Close date</label><strong>{record.CloseDate}</strong></div>
+            </div></section>
+            <section class="panel edit-panel"><div class="panel-head"><h3>Update sales record</h3><span>MANAGEMENT ACTION</span></div>
+                <lightning-combobox label="Opportunity stage" value={stage} options={stageOptions} onchange={changeStage}></lightning-combobox>
+                <lightning-combobox label="Lost reason" value={lostReason} options={lostOptions} onchange={changeLostReason}></lightning-combobox>
+                <lightning-textarea label="Customer objection / notes" value={objection} onchange={changeObjection}></lightning-textarea>
+                <div class="follow-up-action"><h4>Follow-up</h4><lightning-input type="date" label="Next follow-up date" value={nextDate} onchange={changeDate}></lightning-input><lightning-button label="Schedule next action" onclick={saveFollowUp}></lightning-button></div>
+            </section>
+            <section class="panel history"><div class="panel-head"><h3>Activity history</h3><span>RECORD TIMELINE</span></div>
+                <div class="timeline"><div class="event"><span></span><div><strong>Opportunity {record.StageName}</strong><small>Current pipeline stage · {record.Demo_Salesperson__c}</small></div></div>
+                <template if:true={record.Estimate_Sent_Date__c}><div class="event"><span></span><div><strong>Estimate sent</strong><small>{record.Estimate_Sent_Date__c} · {amount}</small></div></div></template>
+                <template if:true={record.Last_Customer_Contact__c}><div class="event"><span></span><div><strong>Customer contacted</strong><small>{record.Last_Customer_Contact__c}</small></div></div></template>
+                <template if:true={record.Next_Follow_Up_Date__c}><div class="event"><span></span><div><strong>Next follow-up scheduled</strong><small>{record.Next_Follow_Up_Date__c} · {record.Follow_Up_Status__c}</small></div></div></template>
+                <template if:true={record.Lost_Reason__c}><div class="event lost"><span></span><div><strong>Lost reason: {record.Lost_Reason__c}</strong><small>Outcome captured for management review</small></div></div></template></div>
+            </section>
+        </div>
+    </template>
+    <template if:false={record}><div class="empty">This opportunity is no longer available. Return to the pipeline and select another record.</div></template>
+    <template if:true={showTask}><section class="modal" role="dialog" aria-modal="true" aria-label="Create follow-up task"><div class="modal-card"><button class="close" onclick={closeTask} aria-label="Close">×</button><h2>Create a follow-up task</h2><lightning-input label="Task subject" value={taskSubject} onchange={changeSubject} required></lightning-input><lightning-input type="date" label="Due date" value={taskDate} onchange={changeTaskDate} required></lightning-input><lightning-textarea label="Comments" value={taskComments} onchange={changeTaskComments}></lightning-textarea><div class="modal-actions"><lightning-button label="Cancel" onclick={closeTask}></lightning-button><lightning-button variant="brand" label="Create task" onclick={createTask}></lightning-button></div></div></section></template>
+</template>

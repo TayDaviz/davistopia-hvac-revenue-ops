@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>66.0</apiVersion>
+    <formulas>
+        <name>Calculated_Follow_Up_Status</name>
+        <dataType>String</dataType>
+        <expression>IF({!$Record.Next_Follow_Up_Date__c} = {!$Flow.CurrentDate}, "Due", IF({!$Record.Next_Follow_Up_Date__c} &lt; {!$Flow.CurrentDate}, "Overdue", "Scheduled"))</expression>
+    </formulas>
+    <interviewLabel>Daily Follow-Up Aging {!$Flow.CurrentDateTime}</interviewLabel>
+    <label>Opportunity Daily Follow-Up Aging</label>
+    <processType>AutoLaunchedFlow</processType>
+    <recordUpdates>
+        <name>Update_Follow_Up_Status</name>
+        <label>Update Follow-Up Status</label>
+        <locationX>176</locationX>
+        <locationY>280</locationY>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Id</field>
+            <operator>EqualTo</operator>
+            <value><elementReference>$Record.Id</elementReference></value>
+        </filters>
+        <inputAssignments>
+            <field>Follow_Up_Status__c</field>
+            <value><elementReference>Calculated_Follow_Up_Status</elementReference></value>
+        </inputAssignments>
+        <object>Opportunity</object>
+    </recordUpdates>
+    <start>
+        <locationX>50</locationX>
+        <locationY>0</locationY>
+        <connector><targetReference>Update_Follow_Up_Status</targetReference></connector>
+        <object>Opportunity</object>
+        <schedule>
+            <frequency>Daily</frequency>
+            <startDate>2026-12-31</startDate>
+            <startTime>00:05:00.000Z</startTime>
+        </schedule>
+        <filters>
+            <field>IsClosed</field>
+            <operator>EqualTo</operator>
+            <value><booleanValue>false</booleanValue></value>
+        </filters>
+        <filters>
+            <field>Next_Follow_Up_Date__c</field>
+            <operator>IsNull</operator>
+            <value><booleanValue>false</booleanValue></value>
+        </filters>
+        <filters>
+            <field>Follow_Up_Status__c</field>
+            <operator>IsNull</operator>
+            <value><booleanValue>true</booleanValue></value>
+        </filters>
+        <filters>
+            <field>Follow_Up_Status__c</field>
+            <operator>NotEqualTo</operator>
+            <value><stringValue>Completed</stringValue></value>
+        </filters>
+        <filterLogic>1 AND 2 AND (3 OR 4)</filterLogic>
+        <triggerType>Scheduled</triggerType>
+    </start>
+    <status>Draft</status>
+</Flow>

@@ -5,15 +5,27 @@ Salesforce DX demonstration application for Summit Climate Solutions, a fictiona
 ## What is included
 
 - Salesforce DX source under `force-app/main/default`, API version 66.0.
-- A Lightning app tab that hosts a responsive LWC application: executive dashboard, stage pipeline, estimate follow-up center, salesperson comparison, and opportunity detail.
+- A Lightning app tab that hosts a responsive LWC application: Executive Command Center, stage pipeline, Revenue Recovery Center, Salesperson Workspace, and opportunity detail.
+- The Executive Command Center summarizes live pipeline, closed outcomes, overdue work, salesperson totals, and lead-source performance. Revenue Recovery highlights overdue estimate count and value with follow-up actions; Salesperson Workspace offers a rep-filtered, prioritized estimate queue alongside team comparisons.
 - Opportunity custom fields for follow-up, estimate type, lost reason, last contact, estimate date, objection notes, plus `Demo_Salesperson__c` for fictional reporting independent of org user count.
-- Apex read/action controller and focused Apex tests.
+- Apex read/action controller, aggregate dashboard summaries, and focused Apex tests.
 - Record-triggered before-save Flow to derive follow-up status on record create/edit and remove closed opportunities from the active queue.
+- Daily scheduled Flow to refresh follow-up aging after dates cross midnight.
 - Exact seven-stage Opportunity picklist values.
 - A rerunnable anonymous Apex seed script for 20 fictional Accounts, up to 20 fictional Contacts, 4 Salesforce Leads, and 28 Opportunities.
 - Permission set for demo object, field, Apex, and task access.
 
-The UI derives all KPI and comparison totals from the Salesforce records it queries. The salesperson labels are deliberately not User lookups; seeded opportunities remain reportable in orgs that only have one available Salesforce user. Salesforce `OwnerId` remains available for normal ownership and task assignment.
+The UI derives KPI and comparison totals from USER_MODE Salesforce aggregate queries. The salesperson labels are deliberately not User lookups; seeded opportunities remain reportable in orgs that only have one available Salesforce user. Salesforce `OwnerId` remains the task assignee. The seed includes the $12,500 overdue Alder Creek system-replacement estimate used in the demo.
+
+### Metric definitions
+
+- **Open quoted pipeline:** sum of `Opportunity.Amount` for records in the open `Estimate Sent` or `Follow-Up` stages. Closed opportunities are excluded.
+- **Won revenue:** sum of `Opportunity.Amount` for `Closed Won` opportunities. This is closed-won pipeline value, not a recognized-accounting-revenue calculation.
+- **Estimate-to-sale conversion:** count of `Closed Won` opportunities divided by all `Closed Won` plus `Closed Lost` opportunities.
+- **Overdue estimate value:** sum of Amount for open opportunities with an estimate-sent date, not marked Completed, and a next follow-up date before today.
+- **Missing follow-up count:** count of open, estimate-sent, not-completed opportunities with no next follow-up date.
+
+Summary metrics aggregate all records visible under the user's sharing and field permissions. Opportunity worklists display at most 500 rows ordered by follow-up date; salesperson action queues show the top 10 rows, while their counts and amounts summarize the full filtered set. Opportunity detail shows up to 100 recent related Tasks. These presentation limits do not truncate the aggregate metrics.
 
 ## Prerequisites and deploy
 
@@ -34,6 +46,7 @@ In App Launcher, open **Davistopia Revenue Operations**. Add the Revenue Operati
 - Stage metadata deploys seven opportunity stage values with demo probabilities. If the destination org has other sales processes, review the impact of its existing Opportunity stages and Sales Processes before deployment.
 - The seed script updates matching Account and Opportunity names. Run it in an empty demo org or with the named fictional demo records only; the fixed demo record names are used for rerun matching. It only creates a contact where the account has none.
 - The permission set does not grant record visibility beyond the org's sharing model. Grant it only to intended demo users; make demo Accounts and Opportunities visible through the org's normal sharing configuration.
+- The daily Flow is delivered as Draft. Review its deployment start date and org-local schedule, then activate it in a target org.
 - The app uses Lightning platform components and standard SLDS conventions; no third-party package is required.
 
 ## Follow-up automation
@@ -46,7 +59,9 @@ In App Launcher, open **Davistopia Revenue Operations**. Add the Revenue Operati
 - past date → `Overdue`
 - cleared date → `Not Required`, except an explicit `Completed` status
 
-The Flow recalculates on create/edit. Salesforce record-triggered flows do not wake up merely because a date crossed midnight. For daily unattended aging, create a **Schedule-Triggered Flow** on Opportunity (daily, org's business timezone), filter `IsClosed = False`, `Next_Follow_Up_Date__c Is Null = False`, and `Follow_Up_Status__c != Completed`; set status to `Due` when the date equals `$Flow.CurrentDate`, otherwise `Overdue` when it is earlier. The UI also computes overdue state from dates at read time, so the queue remains accurate if this optional scheduled flow is not configured. No duplicate Task is created by the status Flow; tasks are explicit user actions.
+`Opportunity_Daily_Follow_Up_Aging` is delivered as a Draft scheduled-start Flow for open Opportunities with a next follow-up date that are not Completed. When activated, it sets the status to `Due`, `Overdue`, or `Scheduled` based on the run date. Review its schedule start date and org timezone before activation. The record-triggered Flow remains responsible for create/edit and closed-record handling; neither Flow creates Tasks.
+
+Contact logging creates a completed Task with the contact date/outcome and updates `Last_Customer_Contact__c`. Scheduling updates the Opportunity and creates an open Task assigned to its Salesforce owner. Completing a Task changes the Task status and marks the Opportunity follow-up Completed only when that Task date matches the current next follow-up date; Task completion does not record a customer contact. Unique request keys, same-date Task reuse, and UI submission guards prevent repeated submissions from creating duplicate activities.
 
 ## Reports and dashboard setup
 
@@ -66,17 +81,16 @@ Add report charts for pipeline by stage, closed-won value by salesperson, lost r
 
 ## Five-minute demo script
 
-1. **0:00–0:45 — Owner view.** Open Executive Dashboard. Point out open deal count, quoted pipeline, won value, and the conversion definition (closed won divided by all closed outcomes), all calculated from the fictional opportunities.
-2. **0:45–1:30 — Revenue risk.** Review Needs Attention. Pick one overdue opportunity and name the salesperson, customer, amount, and days late. Explain that this is visibility and process control, not a guaranteed revenue outcome.
+1. **0:00–0:45 — Owner view.** Open Executive Command Center. Point out open deal count, quoted pipeline, won value, and the conversion definition (closed won divided by all closed outcomes), all calculated from the fictional opportunities.
+2. **0:45–1:30 — Revenue risk.** Review Needs Attention. Pick one overdue opportunity and name the salesperson, customer, amount, and days late. Revenue Recovery Center also summarizes overdue estimate value; this is visibility and process control, not a guaranteed revenue outcome.
 3. **1:30–2:15 — Stage and ownership.** Open Sales Pipeline, filter a demo salesperson, and search a customer. Show that each estimate has an amount and follow-up cue, and compare stage concentration.
 4. **2:15–3:30 — Work one estimate.** Open an overdue estimate. Review customer objection, HVAC type, lead source, contact date, and lost reason context. Update notes, create a follow-up Task, and schedule the next date. The record is saved to Salesforce.
-5. **3:30–4:20 — Follow-up management.** Open Estimate Follow-Up, switch overdue / due today / scheduled, mark an item complete or schedule the next action. Explain completed and closed opportunities leave the active queue.
-6. **4:20–5:00 — Accountability.** Review Salesperson Performance and close with: “Your business may already have a CRM or field-service platform. The question is whether your sales process is configured properly, your estimates are being followed up on, and management can see where revenue is being lost.”
+5. **3:30–4:20 — Follow-up management.** Open Revenue Recovery Center, switch overdue / due today / scheduled, then open an estimate to complete an existing Task or schedule the next action. Explain completed and closed opportunities leave the active queue.
+6. **4:20–5:00 — Accountability.** Review the Salesperson Workspace action queue and comparison, then close with: “Your business may already have a CRM or field-service platform. The question is whether your sales process is configured properly, your estimates are being followed up on, and management can see where revenue is being lost.”
 
 ## Validation and known boundaries
 
-- Salesforce deployment, Apex compilation/test execution, and UI verification require Salesforce CLI plus a target org; neither CLI nor org authentication was available in the authoring workspace.
-- Date aging in the UI is immediate; persistent daily status aging requires the optional scheduled flow described above.
-- Activity history shows key opportunity milestone dates, not the full Salesforce Task/Event timeline. Follow-up tasks are created and assigned to the Opportunity owner; adding a complete activity timeline is an org-specific extension.
+- Salesforce deployment, Apex compilation/test execution, Flow activation, and UI verification require Salesforce CLI plus an authenticated target org.
+- The app's custom activity panel shows the latest 100 related Tasks visible to the user; it does not include Salesforce Events.
 - Native report and dashboard metadata is not provisioned; report definitions and setup are provided above.
 - Mobile layouts are responsive, but this custom app tab is intended primarily for Lightning desktop/tablet use.

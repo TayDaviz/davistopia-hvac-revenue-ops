@@ -1,6 +1,29 @@
 <template>
-    <div class="notice"><span>DEMO DATA</span> Salesperson names are fictional attribution labels, not Salesforce user records. All totals are calculated from the opportunity records currently loaded.</div>
+    <div class="notice"><span>DEMO ATTRIBUTION</span> Salesperson names are fictional attribution labels, not Salesforce users. Tasks are assigned to the Salesforce Opportunity owner; totals aggregate all records visible to you.</div>
     <div class="headline"><div><p class="eyebrow">TEAM COMPARISON</p><h2>Make ownership and outcomes visible.</h2><p>Compare quoted value, closed revenue, and follow-up discipline side by side.</p></div><div class="total"><strong>{teamQuoted}</strong><span>open quoted pipeline</span></div></div>
+    <section class="workspace">
+        <div class="workspace-head">
+            <div><p class="eyebrow">NEXT BEST ACTIONS</p><h2>{workspaceTitle}</h2><p>{queueDescription}</p></div>
+            <lightning-combobox label="Salesperson workspace" value={selectedRep} options={repOptions} onchange={changeRep}></lightning-combobox>
+        </div>
+        <div class="workspace-summary"><span>{workspaceCount} active estimates</span><span>{workspaceOverdueCount} overdue</span><strong>{workspaceQuotedValue} active estimate value</strong></div>
+        <template if:true={queueError}><div class="queue-error" role="alert">{queueError}</div></template>
+        <template if:true={loadingQueue}><div class="empty"><lightning-spinner alternative-text="Loading prioritized salesperson queue" size="small"></lightning-spinner></div></template>
+        <template if:false={loadingQueue}><template if:false={queueError}>
+            <template if:true={workspaceRows.length}>
+                <div class="action-list">
+                    <template for:each={workspaceRows} for:item="row">
+                        <button class="action-row" key={row.Id} data-id={row.Id} onclick={openRecord}>
+                            <span class="action-customer"><strong>{row.Account.Name}</strong><small>{row.Name} · {row.Demo_Salesperson__c}</small></span>
+                            <span class="action-status-wrap"><strong class={row.statusClass}>{row.followUp}</strong><small>Next follow-up: {row.nextFollowUp}</small></span>
+                            <strong class="action-amount">{row.amount}</strong>
+                        </button>
+                    </template>
+                </div>
+            </template>
+            <template if:true={showEmptyQueue}><div class="empty">No open estimates need action in this workspace.</div></template>
+        </template></template>
+    </section>
     <template for:each={rows} for:item="row">
         <section class="rep-card" key={row.name}>
             <header><span class="avatar">{row.initials}</span><div class="identity"><strong>{row.name}</strong><small>{row.assigned} assigned opportunities</small></div><span class="conversion">{row.conversion}%<small>conversion</small></span></header>

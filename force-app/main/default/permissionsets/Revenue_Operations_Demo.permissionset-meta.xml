@@ -16,4 +16,6 @@
     <fieldPermissions><editable>true</editable><field>Opportunity.Estimate_Sent_Date__c</field><readable>true</readable></fieldPermissions>
     <fieldPermissions><editable>true</editable><field>Opportunity.Customer_Objection__c</field><readable>true</readable></fieldPermissions>
     <fieldPermissions><editable>true</editable><field>Opportunity.Demo_Salesperson__c</field><readable>true</readable></fieldPermissions>
+    <fieldPermissions><editable>true</editable><field>Task.Revenue_Operations_Request_Key__c</field><readable>true</readable></fieldPermissions>
+    <fieldPermissions><editable>true</editable><field>Task.Revenue_Operations_Action__c</field><readable>true</readable></fieldPermissions>
 </PermissionSet>

@@ -6,6 +6,9 @@ List<String> customerNames = new List<String>{
     'Lakeside Market', 'Maple Street Residence', 'Northstar Fitness Club', 'Oak Terrace Home',
     'Pinecrest Duplex', 'Redtail Workshop', 'Silverleaf Residence', 'Willow Bend Offices'
 };
+List<String> sources = new List<String>{'Web','Employee Referral','Trade Show','Partner','Word of mouth','Advertisement','Other'};
+List<String> cities = new List<String>{'Summit', 'Pine Valley', 'Cedar Ridge', 'Lakeview'};
+List<String> firstNames = new List<String>{'Morgan','Riley','Casey','Jordan','Taylor'};
 Map<String, Account> accountsByName = new Map<String, Account>();
 for (Account a : [SELECT Id, Name FROM Account WHERE Name IN :customerNames]) accountsByName.put(a.Name, a);
 List<Account> accountWrites = new List<Account>();
@@ -14,7 +17,7 @@ for (Integer i = 0; i < customerNames.size(); i++) {
     Account a = accountsByName.containsKey(name) ? accountsByName.get(name) : new Account(Name = name);
     a.Phone = '555-01' + String.valueOf(10 + i);
     a.BillingStreet = String.valueOf(100 + (i * 7)) + ' Demo Avenue';
-    a.BillingCity = cities[i % 4];
+    a.BillingCity = cities[Math.mod(i, 4)];
     a.BillingState = 'CO';
     a.BillingPostalCode = '80' + String.valueOf(100 + i);
     accountWrites.add(a);
@@ -28,7 +31,7 @@ List<Contact> contacts = new List<Contact>();
 for (Integer i = 0; i < accountWrites.size(); i++) {
     Account a = accountWrites[i];
     if (!accountsWithContacts.contains(a.Id)) contacts.add(new Contact(
-        AccountId = a.Id, FirstName = firstNames[i % 5],
+        AccountId = a.Id, FirstName = firstNames[Math.mod(i, 5)],
         LastName = 'Demo ' + String.valueOf(i + 1), Email = 'demo' + String.valueOf(i + 1) + '@example.invalid',
         Phone = a.Phone
     ));
@@ -71,22 +74,19 @@ List<String> opportunityNames = new List<String>{
     'Harborview comfort system'
 };
 List<String> stageValues = new List<String>{
-    'New Lead','Contacted','Appointment Scheduled','Estimate Sent','Follow-Up','Closed Won','Closed Lost',
+    'Follow-Up','Contacted','Appointment Scheduled','Estimate Sent','Follow-Up','Closed Won','Closed Lost',
     'Estimate Sent','Follow-Up','Closed Won','Closed Lost','Follow-Up','Appointment Scheduled','Closed Won',
     'Estimate Sent','Closed Lost','Contacted','Closed Won','Estimate Sent','Follow-Up','New Lead',
     'Closed Won','Closed Lost','Appointment Scheduled','Closed Won','Estimate Sent','Closed Lost','Follow-Up'
 };
 List<String> reps = new List<String>{'Alex Morgan','Jamie Chen','Riley Brooks'};
-List<String> sources = new List<String>{'Web','Employee Referral','Trade Show','Partner','Word of mouth','Advertisement','Other'};
-List<String> cities = new List<String>{'Summit', 'Pine Valley', 'Cedar Ridge', 'Lakeview'};
-List<String> firstNames = new List<String>{'Morgan','Riley','Casey','Jordan','Taylor'};
 List<String> types = new List<String>{
     'System Replacement','New Installation','Repair','Maintenance','New Installation','Other','New Installation',
     'New Installation','System Replacement','Maintenance','Repair','System Replacement','Other','New Installation',
     'New Installation','System Replacement','Other','New Installation','Maintenance','System Replacement',
     'Other','System Replacement','Maintenance','New Installation','System Replacement','Repair','Other','System Replacement'
 };
-List<Decimal> amounts = new List<Decimal>{14800,17600,1850,640,42800,7200,21900,16500,13200,4800,2400,15400,11800,19300,38000,12700,5300,8900,760,51600,950,13800,920,11200,14900,2100,8400,16800};
+List<Decimal> amounts = new List<Decimal>{12500,17600,1850,640,42800,7200,21900,16500,13200,4800,2400,15400,11800,19300,38000,12700,5300,8900,760,51600,950,13800,920,11200,14900,2100,8400,16800};
 List<Integer> nextOffset = new List<Integer>{-6,0,0,-12,4,-2,7,0,-9,12,-5,-16,3,0,-1,18,6,-3,10,-8,2,-11,0,5,-4,1,-7,14};
 List<String> lostReasons = new List<String>{null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,'Price',null,null,null,null,null,null,'No Response',null,null,null,'Competitor',null};
 Map<String, Opportunity> existingByName = new Map<String, Opportunity>();
@@ -96,25 +96,25 @@ Date today = Date.today();
 for (Integer i = 0; i < opportunityNames.size(); i++) {
     String stage = stageValues[i];
     Boolean isClosed = stage == 'Closed Won' || stage == 'Closed Lost';
-    Integer sentOffset = (i % 17) + 2;
+    Integer sentOffset = i == 0 ? 5 : Math.mod(i, 17) + 2;
     Date sentDate = (stage == 'Estimate Sent' || stage == 'Follow-Up' || isClosed) ? today.addDays(-sentOffset) : null;
     Date followDate = isClosed ? null : today.addDays(nextOffset[i]);
     String status = isClosed ? 'Not Required' : (followDate > today ? 'Scheduled' : followDate == today ? 'Due' : 'Overdue');
     Opportunity o = existingByName.containsKey(opportunityNames[i]) ? existingByName.get(opportunityNames[i]) : new Opportunity();
     o.Name = opportunityNames[i];
-    o.AccountId = accountsByName.get(customerNames[i % customerNames.size()]).Id;
+    o.AccountId = accountsByName.get(customerNames[Math.mod(i, customerNames.size())]).Id;
     o.StageName = stage;
     o.Amount = amounts[i];
-    o.CloseDate = isClosed ? today.addDays(-(i % 20) - 1) : today.addDays(30 + (i % 40));
-    o.LeadSource = sources[i % sources.size()];
-    o.Demo_Salesperson__c = reps[i % reps.size()];
+    o.CloseDate = isClosed ? today.addDays(-Math.mod(i, 20) - 1) : today.addDays(30 + Math.mod(i, 40));
+    o.LeadSource = sources[Math.mod(i, sources.size())];
+    o.Demo_Salesperson__c = reps[Math.mod(i, reps.size())];
     o.Estimate_Type__c = types[i];
     o.Estimate_Sent_Date__c = sentDate;
     o.Last_Customer_Contact__c = sentDate == null ? today.addDays(-2) : sentDate.addDays(2);
     o.Next_Follow_Up_Date__c = followDate;
     o.Follow_Up_Status__c = status;
     o.Lost_Reason__c = lostReasons[i];
-    o.Customer_Objection__c = i == 0 ? 'Homeowner is comparing the efficiency upgrade with a lower-cost standard replacement.' :
+    o.Customer_Objection__c = i == 0 ? 'The customer likes the proposal but wants to compare financing options before making a decision.' :
         i == 7 ? 'Customer asked whether financing can include the electrical panel work.' :
         (stage == 'Closed Lost' ? 'Customer selected another option after reviewing project timing and total installed cost.' : 'Customer wants a clear explanation of equipment options, installed price, and warranty coverage.');
     opportunityWrites.add(o);

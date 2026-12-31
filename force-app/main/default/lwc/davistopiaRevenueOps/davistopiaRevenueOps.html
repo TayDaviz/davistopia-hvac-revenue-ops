@@ -16,14 +16,15 @@
                     <button key={item.id} class={item.className} data-id={item.id} onclick={navigate}>{item.label}</button>
                 </template>
             </nav>
+            <template if:true={hasRecordLimit}><div class="record-limit" role="status">Showing up to 500 opportunity records ordered by follow-up date for row-level worklists; summary metrics include all {summary.totalRecordCount} visible records. {hiddenRecordCount} additional records are not available for row-level actions in this view.</div></template>
             <template if:true={loading}><div class="loading"><lightning-spinner alternative-text="Loading revenue operations data" size="medium"></lightning-spinner></div></template>
             <template if:true={error}><div class="error" role="alert">{error}</div></template>
             <template if:false={loading}>
-                <template if:true={isDashboard}><c-revenue-dashboard records={records} onopenopportunity={openOpportunity}></c-revenue-dashboard></template>
+                <template if:true={isDashboard}><c-revenue-dashboard records={records} summary={summary} onopenopportunity={openOpportunity}></c-revenue-dashboard></template>
                 <template if:true={isPipeline}><c-sales-pipeline records={records} onopenopportunity={openOpportunity}></c-sales-pipeline></template>
-                <template if:true={isFollowUp}><c-follow-up-center records={records} onopenopportunity={openOpportunity} onrefresh={refresh}></c-follow-up-center></template>
-                <template if:true={isPerformance}><c-sales-performance records={records}></c-sales-performance></template>
-                <template if:true={isDetail}><c-opportunity-detail record-id={selectedId} records={records} refresh-version={refreshVersion} onback={backToPipeline} onrefresh={refresh}></c-opportunity-detail></template>
+                <template if:true={isFollowUp}><c-follow-up-center recovery-records={recoveryRecords} summary={summary} onopenopportunity={openOpportunity} onrefresh={refresh}></c-follow-up-center></template>
+                <template if:true={isPerformance}><c-sales-performance records={records} summary={summary} refresh-version={refreshVersion} onopenopportunity={openOpportunity}></c-sales-performance></template>
+                <template if:true={isDetail}><c-opportunity-detail record-id={selectedId} selected-opportunity={selectedOpportunity} records={records} refresh-version={refreshVersion} onback={backToPipeline} onrefresh={refresh}></c-opportunity-detail></template>
             </template>
             <footer>DAVISTOPIA CONSULTING <span>·</span> Revenue operations for HVAC businesses</footer>
         </main>
